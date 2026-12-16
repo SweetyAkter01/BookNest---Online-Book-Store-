@@ -1,0 +1,139 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bn" class="h-full scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BookNest | Your Cozy Haven for Stories & Knowledge{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Buy Bengali & international books online in Bangladesh. Fast delivery, bKash, Nagad, SSLCommerz & Cash on Delivery.{% endblock %}">
+  <meta name="theme-color" content="#0f4d3a">
+  {% block extra_meta %}{% endblock %}
+
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind (CDN for development; use the Tailwind CLI / django-tailwind build in production) -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50:  '#eef7f2',
+              100: '#d6ece1',
+              200: '#aed9c3',
+              300: '#7bbf9f',
+              400: '#3f9c76',
+              500: '#1a7f5c',
+              600: '#0f6a4b',
+              700: '#0f5a42',
+              800: '#0f4d3a',
+              900: '#0a3a2c',
+              950: '#06251c',
+            },
+            gold:  { 300: '#ecc77a', 400: '#e3b25a', 500: '#d99a2b' },
+            cream: { 50: '#fdfbf6', 100: '#faf7f0', 200: '#f2ede1' },
+            action: { 500: '#e07b12', 600: '#c96a0a' },
+          },
+          fontFamily: {
+            sans:  ['Inter', 'Hind Siliguri', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Hind Siliguri', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(15,77,58,.06), 0 4px 14px rgba(15,77,58,.06)',
+          },
+        },
+      },
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer base {
+      body { @apply bg-cream-100 text-slate-800 antialiased font-sans; }
+      :focus-visible { @apply outline-2 outline-offset-2 outline-gold-400; }
+    }
+    @layer components {
+      .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+      .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+      .btn-primary { @apply btn bg-brand-700 text-white hover:bg-brand-800; }
+      .btn-outline { @apply btn border border-brand-700 text-brand-700 bg-white hover:bg-brand-50; }
+      .btn-action  { @apply btn bg-action-500 text-white hover:bg-action-600; }
+      .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm placeholder:text-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-200 focus:outline-none; }
+      .card { @apply rounded-xl border border-slate-200/70 bg-white shadow-card; }
+      .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium; }
+    }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body class="flex min-h-full flex-col">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-brand-800 focus:shadow-lg">
+    Skip to content
+  </a>
+
+  {% include "Base/header.html" %}
+
+  {# Django messages (toast-style alerts) #}
+  {% if messages %}
+  <div class="container-page mt-4 space-y-2" role="status" aria-live="polite">
+    {% for message in messages %}
+      <div class="flex items-start justify-between gap-4 rounded-lg border px-4 py-3 text-sm
+        {% if message.tags == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-800
+        {% elif message.tags == 'error' %}border-red-200 bg-red-50 text-red-800
+        {% elif message.tags == 'warning' %}border-amber-200 bg-amber-50 text-amber-800
+        {% else %}border-sky-200 bg-sky-50 text-sky-800{% endif %}">
+        <p>{{ message }}</p>
+        <button type="button" class="shrink-0 font-semibold opacity-60 hover:opacity-100" aria-label="Dismiss" onclick="this.parentElement.remove()">&times;</button>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main id="main" class="flex-1">
+    {% block breadcrumb %}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "Base/footer.html" %}
+
+  <script>
+    (function () {
+      // Mobile drawer
+      const drawer  = document.getElementById('mobile-drawer');
+      const overlay = document.getElementById('mobile-overlay');
+      const openBtn = document.getElementById('mobile-menu-open');
+      const closeBtns = document.querySelectorAll('[data-drawer-close]');
+      function setDrawer(open) {
+        drawer.classList.toggle('-translate-x-full', !open);
+        overlay.classList.toggle('hidden', !open);
+        document.body.classList.toggle('overflow-hidden', open);
+        openBtn.setAttribute('aria-expanded', open);
+      }
+      openBtn && openBtn.addEventListener('click', () => setDrawer(true));
+      closeBtns.forEach(b => b.addEventListener('click', () => setDrawer(false)));
+
+      // User dropdown
+      const ddBtn  = document.getElementById('user-menu-btn');
+      const ddMenu = document.getElementById('user-menu');
+      if (ddBtn && ddMenu) {
+        ddBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const open = ddMenu.classList.toggle('hidden') === false;
+          ddBtn.setAttribute('aria-expanded', open);
+        });
+        document.addEventListener('click', () => { ddMenu.classList.add('hidden'); ddBtn.setAttribute('aria-expanded', false); });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { setDrawer(false); ddMenu && ddMenu.classList.add('hidden'); }
+      });
+    })();
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
