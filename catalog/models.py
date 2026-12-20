@@ -17,6 +17,7 @@ class Author(models.Model):
     bio = models.TextField(blank=True)
     image = models.ImageField(
         upload_to='authors/',
+        max_length=500,
         blank=True,
         null=True
     )
@@ -67,6 +68,7 @@ class Book(models.Model):
 
     cover_image = models.ImageField(
         upload_to='books/covers/',
+        max_length=500,
         blank=True,
         null=True
     )
@@ -90,9 +92,8 @@ class BookImage(models.Model):
         related_name='images'
     )
 
-    image = models.ImageField(upload_to='books/gallery/')
+    image = models.ImageField(upload_to='books/gallery/', max_length=500)
     alt_text = models.CharField(max_length=200, blank=True)
 
     def __str__(self):
         return f"Image for {self.book.title}"
-
